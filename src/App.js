@@ -5,7 +5,7 @@ import './index.scss';
 function App() {
 	const [fromCurrency, setFromCurrency] = React.useState('USD');
 	const [toCurrency, setToCurrency] = React.useState('EUR');
-	const [fromValue, setFromValue] = React.useState(0);
+	const [fromValue, setFromValue] = React.useState(100);
 	const [toValue, setToValue] = React.useState(0);
 	const [rates, setRates] = React.useState({});
 
@@ -23,24 +23,16 @@ function App() {
 			});
 	}, []);
 
-	const fromValueChange = (value) => {
-		let toValue = 0;
-		toValue = value * rates[toCurrency];
+	React.useEffect(() => {
+		if (!rates[toCurrency] || !rates[fromCurrency]) return;
+		const toValue = fromValue * (rates[toCurrency] / rates[fromCurrency]);
 		setToValue(toValue);
-		setFromValue(value);
-	}
-
-	const toValueChange = (value) => {
-		let fromValue = 0;
-		fromValue = value / rates[fromCurrency];
-		setFromValue(fromValue);
-		setToValue(value);
-	}
+	}, [fromValue, fromCurrency, toCurrency, rates]);
 
 	return (
 		<div className="App">
-			<Block value={fromValue} currency={fromCurrency} onChangeCurrency={setFromCurrency} onChangeValue={fromValueChange} />
-			<Block value={toValue} currency={toCurrency} onChangeCurrency={setToCurrency} onChangeValue={toValueChange} />
+			<Block value={fromValue} currency={fromCurrency} onChangeCurrency={setFromCurrency} onChangeValue={ (val) => {setFromValue(val);} } />
+			<Block value={toValue} currency={toCurrency} onChangeCurrency={setToCurrency} onChangeValue={ (val) => {setToValue(val);} } />
 		</div>
 	);
 }
